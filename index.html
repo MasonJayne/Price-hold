@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Price Hold – Client Guide (Interactive)</title>
+<style>
+  :root{
+    --bg:#0b0d11;
+    --panel:#131821;
+    --muted:#9aa6ba;
+    --text:#f1f5fb;
+    --accent:#7cc0ff;
+    --danger:#ff7a7a;
+    --badge:#1a2232;
+    --grid:#253246;
+    --stroke:#31425a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  .wrap{max-width:1100px;margin:24px auto;padding:16px}
+  .header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+  h1{font-size:28px;line-height:1.1;margin:0}
+  .sub{color:var(--muted);font-size:14px}
+  .card{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:16px}
+  .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+  .controls{display:grid;gap:12px}
+  .row{display:grid;grid-template-columns:200px 1fr 120px;gap:10px;align-items:center}
+  label{font-size:13px;color:var(--muted)}
+  input[type="range"]{width:100%}
+  input[type="number"], select{
+    width:100%;background:#0d1117;color:var(--text);border:1px solid #202736;
+    border-radius:10px;padding:10px 12px;font-size:14px
+  }
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+    background:#0f1420;border:1px solid #223049;color:var(--muted);font-size:12px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+  .kpi{background:#0f1420;border:1px solid #1f2a3d;border-radius:16px;padding:14px}
+  .kpi .label{font-size:12px;color:var(--muted)}
+  .kpi .value{font-weight:800;font-size:22px;margin-top:4px;color:var(--text)}
+  .kpi.positive .value{color:#9bffc1}
+  .kpi.negative .value{color:#ffd0c0}
+  .note{color:var(--muted);font-size:12px;margin-top:10px}
+  .svgwrap{background:#0f1420;border:1px solid #1f2a3d;border-radius:16px;padding:10px}
+  .bars{width:100%;height:280px}
+  .legend{display:flex;gap:12px;margin-top:8px}
+  .legend .dot{width:12px;height:12px;border-radius:50%}
+  .btn{display:inline-block;background:linear-gradient(135deg,var(--accent),#b1a8ff);
+    color:#001325;font-weight:700;border:0;border-radius:12px;padding:12px 14px;cursor:pointer}
+  .footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:14px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr} .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <h1>Price Hold – Client Guide</h1>
+      <div class="sub">Standard hold: <strong>180 working days (~9 months)</strong>. After that, a <strong>1%/month Delayed Title Allowance</strong> applies.</div>
+    </div>
+    <div class="pill">Explore how timing can affect your total price in a rising market.</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Adjust the assumptions</h3>
+      <div class="controls">
+        <div class="row">
+          <label for="base">Base contract value (A$)</label>
+          <input id="base" type="number" min="100000" step="1000" value="400000" />
+        </div>
+        <div class="row">
+          <label for="months">Months until site / RTS (Ready To Start)</label>
+          <input id="months" type="range" min="0" max="24" step="1" value="6" oninput="monthsOut.value=value">
+          <input id="monthsOut" type="number" min="0" max="24" step="1" value="6">
+        </div>
+        <div class="row">
+          <label for="retail">Retail increase / month</label>
+          <select id="retail">
+            <option value="0.005">0.5% / month (example)</option>
+            <option value="0.01" selected>1.0% / month (example)</option>
+            <option value="0.02">2.0% / month (example)</option>
+            <option value="custom">Custom %</option>
+          </select>
+          <input id="customPct" type="number" step="0.1" min="0" value="1.0" />
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="label">Proceed Now</div>
+          <div class="value" id="nowVal">$400,000</div>
+          <div class="label" id="nowNote">Base price protected for 180 working days</div>
+        </div>
+        <div class="kpi">
+          <div class="label">If You Wait</div>
+          <div class="value" id="waitVal">$0</div>
+          <div class="label">Includes retail increases; +1%/mo after month 9</div>
+        </div>
+        <div class="kpi negative" id="diffBox">
+          <div class="label">Estimated Extra Cost From Waiting</div>
+          <div class="value" id="diffVal">$0</div>
+          <div class="label" id="diffNote">at selected timeline & market rise</div>
+        </div>
+      </div>
+
+      <div class="note">The 0.5%, 1.0%, and 2.0% monthly retail increases are <strong>illustrative examples</strong>.
+        The Delayed Title Allowance of 1% per month applies <strong>after</strong> the 9-month standard hold period.</div>
+    </div>
+
+    <div class="card">
+      <h3>Visual comparison</h3>
+      <div class="svgwrap">
+        <svg class="bars" viewBox="0 0 860 300" preserveAspectRatio="none" role="img" aria-label="Move now versus wait cost comparison">
+          <g id="chart"></g>
+        </svg>
+        <div class="legend">
+          <div><span class="dot" style="background:var(--accent)"></span> Proceed Now</div>
+          <div><span class="dot" style="background:var(--danger)"></span> Wait</div>
+        </div>
+      </div>
+      <div class="footer">
+        <span class="pill">Quickly toggle common scenarios</span>
+        <button class="btn" id="quickFlip">0.5% → 1.0% → 2.0%</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>How this estimate works</h3>
+    <ul style="line-height:1.55; color:var(--muted)">
+      <li><strong>Proceed now:</strong> Your base price is protected for <em>180 working days (~9 months)</em>. 
+      If your timeline assumption to site/RTS is 10 months or longer, a <em>1.0%/month</em> Delayed Title Allowance is also added.</li>
+      <li><strong>Wait:</strong> Retail price rises are compounded monthly using the selected percentage. 
+      After 9 months, a <em>1.0%/month</em> allowance is added on the base price.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+function formatAUD(x){
+  return x.toLocaleString('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:0});
+}
+const baseEl=document.getElementById('base');
+const monthsEl=document.getElementById('months');
+const monthsOut=document.getElementById('monthsOut');
+const retailEl=document.getElementById('retail');
+const customPctEl=document.getElementById('customPct');
+const nowVal=document.getElementById('nowVal');
+const waitVal=document.getElementById('waitVal');
+const diffVal=document.getElementById('diffVal');
+const diffNote=document.getElementById('diffNote');
+const nowNote=document.getElementById('nowNote');
+const diffBox=document.getElementById('diffBox');
+const chartG=document.getElementById('chart');
+const quickFlip=document.getElementById('quickFlip');
+
+function getMonthlyRise(){
+  const v=retailEl.value;
+  if(v==='custom'){return parseFloat(customPctEl.value||'0')/100;}
+  return parseFloat(v);
+}
+
+function calculate(){
+  const base=parseFloat(baseEl.value||'0');
+  let m=parseInt(monthsEl.value||'0',10);
+  monthsOut.value=m;
+  const r=getMonthlyRise();
+
+  let priceNow=base;
+  if(m>=10){ // add delayed title allowance to proceed now
+    const extraMonths=m-9;
+    priceNow+=base*0.01*extraMonths;
+    nowNote.textContent=`Includes ${extraMonths}% Delayed Title Allowance`;
+  } else {
+    nowNote.textContent="Base price protected for 180 working days";
+  }
+
+  const retailFactor=Math.pow(1+r,m);
+  let priceWait=base*retailFactor;
+  if(m>9){priceWait+=base*0.01*(m-9);}
+
+  const diff=priceWait-priceNow;
+  nowVal.textContent=formatAUD(priceNow);
+  waitVal.textContent=formatAUD(priceWait);
+  diffVal.textContent=(diff<=0?'No increase':formatAUD(diff));
+  diffBox.className='kpi '+(diff>0?'negative':'positive');
+  diffNote.textContent=`in ${m} month(s) at ${(r*100).toFixed(1)}%/mo`;
+
+  drawBars(priceNow,priceWait,base);
+}
+
+function drawBars(a,b,base){
+  const W=860,H=300,pad=28,barH=60,gap=36,yTop=H/2 - barH - gap/2,yBot=H/2 + gap/2;
+  const max=Math.max(a,b)*1.08; // headroom for badges
+  const scale=(W-pad*2)/max;
+
+  chartG.innerHTML='';
+
+  // grid
+  for(let i=0;i<=4;i++){
+    const x=pad+i*(W-pad*2)/4;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',x); line.setAttribute('x2',x);
+    line.setAttribute('y1',20); line.setAttribute('y2',H-30);
+    line.setAttribute('stroke','var(--grid)'); line.setAttribute('stroke-width','1');
+    chartG.appendChild(line);
+
+    const tick=document.createElementNS('http://www.w3.org/2000/svg','text');
+    tick.setAttribute('x',x); tick.setAttribute('y',H-8);
+    tick.setAttribute('text-anchor','middle');
+    tick.setAttribute('fill','var(--muted)'); tick.setAttribute('font-size','12');
+    const val=Math.round((i/4)*max);
+    tick.textContent = formatAUD(val);
+    chartG.appendChild(tick);
+  }
+
+  // bars
+  function bar(y, val, color, labelTxt){
+    const w = Math.max(8, val*scale);
+    const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x', pad); r.setAttribute('y', y);
+    r.setAttribute('width', w); r.setAttribute('height', barH);
+    r.setAttribute('fill', color); r.setAttribute('rx', 10);
+    chartG.appendChild(r);
+
+    // left label
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl.setAttribute('x', pad); lbl.setAttribute('y', y-10);
+    lbl.setAttribute('fill', '#e7ecf3'); lbl.setAttribute('font-size','14'); lbl.setAttribute('font-weight','700');
+    lbl.textContent = labelTxt;
+    chartG.appendChild(lbl);
+
+    // value badge
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x', pad + w + 10); t.setAttribute('y', y + barH/2 + 5);
+    t.setAttribute('fill', '#ffffff'); t.setAttribute('font-size','16'); t.setAttribute('font-weight','800');
+    t.textContent = formatAUD(val);
+    g.appendChild(t);
+    chartG.appendChild(g);
+    // background pill sized to text
+    // need to compute bbox after it's in DOM
+    requestAnimationFrame(()=>{
+      const bb = t.getBBox();
+      const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      rect.setAttribute('x', bb.x - 10); rect.setAttribute('y', bb.y - 6);
+      rect.setAttribute('width', bb.width + 20); rect.setAttribute('height', bb.height + 12);
+      rect.setAttribute('rx', 12); rect.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--badge').trim() || '#1a2232');
+      rect.setAttribute('stroke', getComputedStyle(document.documentElement).getPropertyValue('--stroke').trim() || '#31425a');
+      rect.setAttribute('stroke-width', '1');
+      g.insertBefore(rect, t);
+    });
+  }
+
+  bar(yTop, a, 'var(--accent)', 'Proceed Now');
+  bar(yBot, b, 'var(--danger)', 'Wait');
+}
+
+monthsOut.addEventListener('input',e=>{monthsEl.value=e.target.value;calculate();});
+monthsEl.addEventListener('input',calculate);
+baseEl.addEventListener('input',calculate);
+retailEl.addEventListener('change',()=>{customPctEl.disabled=retailEl.value!=='custom';calculate();});
+customPctEl.addEventListener('input',calculate);
+quickFlip.addEventListener('click',()=>{
+  const seq=['0.005','0.01','0.02'];
+  let idx=seq.indexOf(retailEl.value);
+  idx=(idx+1)%seq.length;
+  retailEl.value=seq[idx];
+  customPctEl.disabled=true;
+  calculate();
+});
+customPctEl.disabled=retailEl.value!=='custom';
+calculate();
+</script>
+</body>
+</html>
